@@ -44,7 +44,8 @@ app/
 ├── (tabs)/
 │   ├── _layout.tsx         # bottom tabs layout
 │   ├── index.tsx           # route wrapper -> @/screens/tab-one
-│   └── tab-two.tsx         # route wrapper -> @/screens/tab-two
+│   ├── tab-two.tsx         # route wrapper -> @/screens/tab-two
+│   └── settings.tsx        # route wrapper -> @/screens/settings
 ├── stack-one.tsx           # route wrapper -> @/screens/stack-one
 ├── modal-one.tsx           # route wrapper -> @/screens/modal-one
 └── +not-found.tsx          # route wrapper -> @/screens/not-found
@@ -52,6 +53,7 @@ src/
 ├── screens/                # screen UI rendered by routes
 │   ├── tab-one/
 │   ├── tab-two/
+│   ├── settings/
 │   ├── stack-one/
 │   ├── modal-one/
 │   └── not-found/

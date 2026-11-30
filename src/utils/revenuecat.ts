@@ -23,7 +23,8 @@ export const PAYWALL_PLACEMENTS = {
 export const ONBOARDING_PLACEMENT = "onboarding_v1";
 
 type PurchaseActionSuccess = { success: true; customerInfo: CustomerInfo };
-type PurchaseActionFailure = { success: false; error: string };
+/** `cancelled` is true when the user closed the paywall without buying. */
+type PurchaseActionFailure = { success: false; error: string; cancelled?: boolean };
 type PurchaseActionResult = PurchaseActionSuccess | PurchaseActionFailure;
 
 let isConfigured = false;
@@ -38,7 +39,7 @@ const getErrorMessage = (error: unknown, fallback: string) =>
     : fallback;
 
 const syncPremium = (customerInfo: CustomerInfo) => {
-  const hasPremiumAccess = Boolean(customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID]);
+  const hasPremiumAccess = hasPremiumEntitlement(customerInfo);
   useSettingsStore.getState().setIsPremium(hasPremiumAccess);
   return hasPremiumAccess;
 };
@@ -72,7 +73,7 @@ const presentPaywallForPlacement = async (
     }
 
     if (paywallResult === PAYWALL_RESULT.CANCELLED) {
-      return { success: false, error: cancelledMessage };
+      return { success: false, error: cancelledMessage, cancelled: true };
     }
 
     return { success: false, error: failedMessage };
@@ -103,6 +104,10 @@ export const initializeRevenueCat = async () => {
 
   await refreshPremiumStatus();
 };
+
+/** Whether the customer has the premium entitlement. */
+export const hasPremiumEntitlement = (customerInfo: CustomerInfo) =>
+  Boolean(customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID]);
 
 export const restorePurchases = async (): Promise<PurchaseActionResult> => {
   try {
