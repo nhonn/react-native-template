@@ -1,8 +1,9 @@
 import { captureException as sentryCaptureException, init } from "@sentry/react-native";
 
+import { env } from "./env";
 import { logger } from "./logger";
 
-const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN?.trim() ?? "";
+const sentryDsn = env.sentryDsn;
 
 let initialized = false;
 
