@@ -19,8 +19,6 @@ const resolveVariant = (value: unknown): AppVariant =>
 export const env = {
   /** Build variant from `app.config.ts` (`APP_VARIANT`). */
   appVariant: resolveVariant(Constants.expoConfig?.extra?.variant),
-  /** App version from `app.json`, used for Sentry releases. */
-  appVersion: Constants.expoConfig?.version ?? "0.0.0",
   revenueCatIosApiKey: read(process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY),
   revenueCatAndroidApiKey: read(process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY),
   sentryDsn: read(process.env.EXPO_PUBLIC_SENTRY_DSN),
