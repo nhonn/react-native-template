@@ -1,128 +1,38 @@
-import { createMMKV, type MMKV } from "react-native-mmkv";
+import { createMMKV } from "react-native-mmkv";
 
-// MMKV instance
-const mmkvStorage: MMKV = createMMKV();
-
-// Storage interface for backward compatibility
-type StorageInterface = {
-  getItem: (key: string) => string | undefined;
-  setItem: (key: string, value: string) => void;
-  getString: (key: string) => string | undefined;
-  setString: (key: string, value: string) => void;
-  getBoolean: (key: string) => boolean | undefined;
-  set: (key: string, value: string | number | boolean) => void;
-  remove: (key: string) => void;
-  removeItem: (key: string) => void;
-  getAllKeys: () => string[];
-  clear: () => void;
-};
-
-// Export storage object for backward compatibility
-export const storage: StorageInterface = {
-  getItem: (key: string) => {
-    try {
-      return mmkvStorage.getString(key);
-    } catch {
-      return;
-    }
-  },
-  setItem: (key: string, value: string) => {
-    try {
-      mmkvStorage.set(key, value);
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-  getString: (key: string) => {
-    try {
-      return mmkvStorage.getString(key);
-    } catch {
-      return;
-    }
-  },
-  setString: (key: string, value: string) => {
-    try {
-      mmkvStorage.set(key, value);
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-  getBoolean: (key: string) => {
-    try {
-      return mmkvStorage.getBoolean(key);
-    } catch {
-      return;
-    }
-  },
-  set: (key: string, value: string | number | boolean) => {
-    try {
-      mmkvStorage.set(key, value);
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-  remove: (key: string) => {
-    try {
-      mmkvStorage.remove(key);
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-  removeItem: (key: string) => {
-    try {
-      mmkvStorage.remove(key);
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-  getAllKeys: () => {
-    try {
-      return mmkvStorage.getAllKeys();
-    } catch {
-      return [];
-    }
-  },
-  clear: () => {
-    try {
-      mmkvStorage.clearAll();
-    } catch {
-      // Silent fail for storage operations
-    }
-  },
-};
+import { logger } from "./logger";
 
 /**
- * A utility function to get a JSON value from storage.
- * @param key The key to retrieve.
- * @returns The parsed JSON value or null if not found or on error.
+ * App-wide MMKV instance for one-off key/value data (see `StorageKeys`).
+ * Observables persist through Legend State's MMKV plugin instead.
  */
-export function getJSON<T>(key: string): T | null {
-  const value = storage.getString(key);
-  if (!value) {
-    return null;
-  }
-  try {
-    return JSON.parse(value) as T;
-  } catch {
-    return null;
-  }
-}
+export const storage = createMMKV();
 
 /**
- * A utility function to set a JSON value in storage.
- * @param key The key to set.
- * @param value The value to store.
- */
-export function setJSON<T>(key: string, value: T): void {
-  storage.set(key, JSON.stringify(value));
-}
-
-/**
- * Storage keys constants for type safety.
+ * Keys written to `storage`. Add one here before reading or writing it.
  */
 export const StorageKeys = {
-  // Read by initializeI18n; written by setLanguage in src/i18n
+  // Read by initializeI18n; written by setAppLanguage in src/i18n
   LANGUAGE: "language",
 } as const;
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
+
+/** Reads and parses a JSON value; `null` when missing or unparsable. */
+export function getJSON<T>(key: StorageKey): T | null {
+  const value = storage.getString(key);
+  if (value === undefined) {
+    return null;
+  }
+  try {
+    return JSON.parse(value) as T;
+  } catch (error: unknown) {
+    logger.warn(`Ignoring unparsable JSON in storage key "${key}":`, error);
+    return null;
+  }
+}
+
+/** Serializes and writes a JSON value. */
+export function setJSON(key: StorageKey, value: unknown): void {
+  storage.set(key, JSON.stringify(value));
+}
