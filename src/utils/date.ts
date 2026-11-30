@@ -98,7 +98,7 @@ export const formatRelativeDate = (timestamp: DateInput, t?: TranslationFunction
     const now = dayjs();
     const diffInDays = now.diff(date, "day");
 
-    const translate = t || getI18nInstance().t.bind(getI18nInstance());
+    const translate: TranslationFunction = t ?? ((key) => getI18nInstance().t(key));
 
     if (diffInDays === 0) {
       return formatDate(date, DateFormats.TIME, lang);
@@ -152,7 +152,7 @@ export const formatDateRange = (
 
     const startFormatted = formatDate(start, DateFormats.MEDIUM, lang);
     const endFormatted = formatDate(end, DateFormats.MEDIUM, lang);
-    const translate = t || getI18nInstance().t.bind(getI18nInstance());
+    const translate: TranslationFunction = t ?? ((key) => getI18nInstance().t(key));
     const separator = translate("date:range_separator") || " - ";
 
     return `${startFormatted}${separator}${endFormatted}`;
