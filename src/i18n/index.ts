@@ -49,7 +49,6 @@ const i18nConfig = {
   fallbackLng: FALLBACK_LANGUAGE,
   defaultNS: "common",
   ns: ["common", "screens", "error_boundary", "date"],
-  compatibilityJSON: "v4",
   interpolation: {
     escapeValue: false,
   },
