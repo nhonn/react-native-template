@@ -9,6 +9,16 @@ export interface LoggerConfig {
   timestamp?: boolean;
 }
 
+/** Receives every debug/info/warn/error call, whether or not the console is enabled. */
+export type LogSink = (level: LogLevel, message: string, args: unknown[]) => void;
+
+let logSink: LogSink | undefined;
+
+/** Forwards log calls to another destination (Sentry registers one in `initSentry`). */
+export const setLogSink = (sink: LogSink | undefined): void => {
+  logSink = sink;
+};
+
 const LOG_LEVELS: Record<LogLevel, number> = {
   debug: 0,
   info: 1,
@@ -32,6 +42,10 @@ class Logger {
     return this.config.enabled && LOG_LEVELS[level] >= LOG_LEVELS[this.config.minLevel];
   }
 
+  private formatPrefix(): string {
+    return this.config.prefix ? `[${this.config.prefix}] ` : "";
+  }
+
   private formatMessage(level: LogLevel, message: string): string {
     const parts: string[] = [];
 
@@ -49,24 +63,28 @@ class Logger {
   }
 
   debug(message: string, ...args: unknown[]): void {
+    logSink?.("debug", this.formatPrefix() + message, args);
     if (this.shouldLog("debug")) {
       console.log(this.formatMessage("debug", message), ...args);
     }
   }
 
   info(message: string, ...args: unknown[]): void {
+    logSink?.("info", this.formatPrefix() + message, args);
     if (this.shouldLog("info")) {
       console.info(this.formatMessage("info", message), ...args);
     }
   }
 
   warn(message: string, ...args: unknown[]): void {
+    logSink?.("warn", this.formatPrefix() + message, args);
     if (this.shouldLog("warn")) {
       console.warn(this.formatMessage("warn", message), ...args);
     }
   }
 
   error(message: string, ...args: unknown[]): void {
+    logSink?.("error", this.formatPrefix() + message, args);
     if (this.shouldLog("error")) {
       console.error(this.formatMessage("error", message), ...args);
     }
@@ -129,4 +147,8 @@ export const createLogger = (prefix: string, config?: Partial<LoggerConfig>): Lo
 };
 
 // Simple functions that mirror console methods but respect dev mode
-export const { log, debug, info, warn, error } = logger;
+export const log = logger.log.bind(logger);
+export const debug = logger.debug.bind(logger);
+export const info = logger.info.bind(logger);
+export const warn = logger.warn.bind(logger);
+export const error = logger.error.bind(logger);
