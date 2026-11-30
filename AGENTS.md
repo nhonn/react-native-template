@@ -59,7 +59,7 @@ src/
 │   ├── common/             # shared primitives (pressable, error-boundary, legend-list)
 │   └── layouts/            # Layout.Base / Bare / Modal
 ├── data/                   # WatermelonDB schema, migrations, models/, database instance
-├── hooks/                  # app-wide hooks (refresh control)
+├── hooks/                  # app-wide hooks (refresh control, WatermelonDB useQuery)
 ├── i18n/                   # initializeI18n + locales/<lang>/<ns>.json
 ├── providers/              # MainProvider (TamaguiProvider + ErrorBoundary + DatabaseProvider + theme tracking)
 ├── stores/                 # app observables (settings$)
@@ -235,7 +235,7 @@ Do not persist derived data, functions, or React nodes. Do not create a new MMKV
 - Everything lives in `src/data/`: `schema.ts`, `migrations.ts`, `models/<name>.ts`, `database.ts` (Nitro SQLite adapter, plus `define-columns.ts`). Export from `src/data/index.ts`; `DatabaseProvider` is composed into `MainProvider`.
 - Changing a table: bump `version` in `schema.ts` **and** add a step in `migrations.ts`. Register new models in `modelClasses`.
 - Models do not use decorators (`experimentalDecorators` is off). Declare typed fields on the class and bind them with `Object.defineProperties(Model.prototype, defineColumns({...}))` from `src/data/define-columns.ts` (see `models/note.ts`).
-- Read via `useDatabase()` + `collection.query(...).observe()` (see `src/screens/tab-two/useNotes.ts`); write inside `database.write(...)`.
+- Read with `useQuery<Model>("table", [Q...])` from `@/hooks/useQuery` (waits for `databaseReady`, subscribes, cleans up; see `src/screens/tab-two/useNotes.ts`); write inside `database.write(...)`.
 - Needs a development build (not Expo Go); the native engine is a Nitro module (`react-native-nitro-modules`, `rxjs` peer). Await `databaseReady` from `@/data` before the first query or write.
 - Do not put queryable/relational data in `settings$` or MMKV.
 

@@ -1,37 +1,14 @@
 import { Q } from "react-native-watermelondb";
 import { useDatabase } from "react-native-watermelondb/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { databaseReady, type Note } from "@/data";
+import { useQuery } from "@/hooks/useQuery";
 import { logger } from "@/utils/logger";
 
 export function useNotes() {
   const database = useDatabase();
-  const [notes, setNotes] = useState<Note[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    let unsubscribe: (() => void) | undefined;
-
-    databaseReady
-      .then(() => {
-        if (cancelled) {
-          return;
-        }
-        const subscription = database
-          .get<Note>("notes")
-          .query(Q.sortBy("created_at", Q.desc))
-          .observe()
-          .subscribe(setNotes);
-        unsubscribe = () => subscription.unsubscribe();
-      })
-      .catch((error: unknown) => logger.error("Database not ready:", error));
-
-    return () => {
-      cancelled = true;
-      unsubscribe?.();
-    };
-  }, [database]);
+  const notes = useQuery<Note>("notes", [Q.sortBy("created_at", Q.desc)]);
 
   const addNote = useCallback(
     async (title: string): Promise<boolean> => {
