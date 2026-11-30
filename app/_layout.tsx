@@ -77,9 +77,16 @@ function RootLayout() {
     }
     didInitRef.current = true;
 
+    // RevenueCat fetches customer info over the network, so it runs in the
+    // background; its listener updates `premium` when the answer arrives.
+    initializeRevenueCat().catch((error: unknown) => {
+      logger.error("RevenueCat initialization failed:", error);
+      captureException(error);
+    });
+
     (async () => {
       try {
-        const [language] = await Promise.all([initializeI18n(), initializeRevenueCat()]);
+        const language = await initializeI18n();
         settings$.language.set(language);
       } catch (error) {
         logger.error("Root initialization failed:", error);
