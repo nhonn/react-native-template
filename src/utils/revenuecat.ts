@@ -5,6 +5,7 @@ import RevenueCatUI, { PAYWALL_RESULT } from "react-native-purchases-ui";
 
 import { useSettingsStore } from "@/stores/settings";
 
+import { env } from "./env";
 import { logger } from "./logger";
 
 export const PREMIUM_ENTITLEMENT_ID = "premium";
@@ -20,13 +21,8 @@ type PurchaseActionResult = PurchaseActionSuccess | PurchaseActionFailure;
 
 let isConfigured = false;
 
-const getPlatformApiKey = () => {
-  if (Platform.OS === "android") {
-    return process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY?.trim() ?? "";
-  }
-
-  return process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY?.trim() ?? "";
-};
+const getPlatformApiKey = () =>
+  Platform.OS === "android" ? env.revenueCatAndroidApiKey : env.revenueCatIosApiKey;
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const errorObj = error as { message?: string };
