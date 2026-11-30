@@ -76,6 +76,22 @@ const settingsActions: SettingsActions = {
   },
 };
 
+type SettingsFields = RuntimeSettings & PersistentSettings;
+
+const settingsKeys = Object.keys({ ...defaultRuntimeSettings, ...defaultPersistentSettings }) as (keyof SettingsFields)[];
+
+/**
+ * Live view of the store: each field is a getter on its own child observable,
+ * so a selector inside `useSelector` only tracks the fields it reads.
+ */
+const settingsState = Object.defineProperties(
+  { ...settingsActions },
+  Object.fromEntries(
+    settingsKeys.map((key) => [key, { enumerable: true, get: () => settings$[key].get() }]),
+  ),
+) as SettingsState;
+
+/** Snapshot of every field plus the actions, for non-React callers. */
 const getSettingsState = (): SettingsState => ({
   ...settings$.get(),
   ...settingsActions,
@@ -89,10 +105,8 @@ type SettingsStoreHook = {
 
 export const useSettingsStore = Object.assign(
   function useSettingsStore<T = SettingsState>(selector?: (state: SettingsState) => T) {
-    return useSelector(() => {
-      const state = getSettingsState();
-      return (selector ? selector(state) : state) as T;
-    });
+    // Without a selector the caller asked for everything, so track every field.
+    return useSelector(() => (selector ? selector(settingsState) : getSettingsState()) as T);
   },
   { getState: getSettingsState },
 ) as SettingsStoreHook;
