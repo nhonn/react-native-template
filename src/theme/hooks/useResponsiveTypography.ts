@@ -38,7 +38,7 @@ const shiftFontSize = (size: FontSize, shift: number): FontSize => {
   }
 
   const nextIndex = Math.min(Math.max(currentIndex + shift, 0), FONT_SIZE_ORDER.length - 1);
-  return FONT_SIZE_ORDER[nextIndex];
+  return FONT_SIZE_ORDER[nextIndex] ?? size;
 };
 
 const applyTextSizePreference = (size: FontSize, preference: TextSizePreference): FontSize => {

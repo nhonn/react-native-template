@@ -17,7 +17,7 @@ const extractLanguageCode = (locale: string | undefined): string => {
   if (!locale || typeof locale !== "string") {
     return FALLBACK_LANGUAGE;
   }
-  const languageCode = locale.split("_")[0].split("-")[0].toLowerCase();
+  const languageCode = locale.split(/[-_]/)[0]?.toLowerCase() ?? FALLBACK_LANGUAGE;
   return SUPPORTED_LANGUAGES.includes(languageCode as Languages) ? languageCode : FALLBACK_LANGUAGE;
 };
 
