@@ -7,7 +7,8 @@
     "scheme": "mytemplateproject",
     "userInterfaceStyle": "automatic",
     "experiments": {
-      "reactCompiler": true
+      "reactCompiler": true,
+      "typedRoutes": true
     },
     "assetBundlePatterns": ["**/*"],
     "ios": {
