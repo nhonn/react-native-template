@@ -31,8 +31,11 @@ let isConfigured = false;
 const getPlatformApiKey = () =>
   Platform.OS === "android" ? env.revenueCatAndroidApiKey : env.revenueCatIosApiKey;
 
+// RevenueCat rejects with plain PurchasesError objects, not Error instances.
 const getErrorMessage = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? error.message : fallback;
+  typeof error === "object" && error !== null && "message" in error && typeof error.message === "string" && error.message
+    ? error.message
+    : fallback;
 
 const syncPremium = (customerInfo: CustomerInfo) => {
   const hasPremiumAccess = Boolean(customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID]);
