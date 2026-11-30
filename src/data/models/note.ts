@@ -3,7 +3,7 @@ import { Model } from "react-native-watermelondb";
 import { defineColumns } from "../define-columns";
 
 export class Note extends Model {
-  static table = "notes";
+  static override table = "notes";
 
   title!: string;
   /** Epoch ms; WatermelonDB fills `created_at` / `updated_at` automatically. */

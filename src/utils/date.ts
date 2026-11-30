@@ -48,7 +48,7 @@ const getUserDateFormat = (): string => {
 
 const getUserDateFnsFormat = (userFormat?: string): string => {
   const userFormatString = userFormat || getUserDateFormat();
-  return USER_FORMATS[userFormatString] || USER_FORMATS["DD/MM/YYYY"];
+  return USER_FORMATS[userFormatString] ?? "DD/MM/YYYY";
 };
 
 // Core formatting function

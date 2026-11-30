@@ -10,8 +10,7 @@ type RawValue = Parameters<Model["_setRaw"]>[1];
  */
 export function defineColumns(spec: Record<string, string>): PropertyDescriptorMap {
   const descriptors: PropertyDescriptorMap = {};
-  for (const property of Object.keys(spec)) {
-    const column = spec[property];
+  for (const [property, column] of Object.entries(spec)) {
     descriptors[property] = {
       configurable: true,
       enumerable: true,
