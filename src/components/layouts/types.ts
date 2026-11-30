@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
-import type { ViewProps } from "react-native";
+import type { View } from "@tamagui/tailwind";
+import type { ComponentProps, ReactNode } from "react";
+
+/** Style accepted by the `@tamagui/tailwind` `View` that hosts layout content. */
+type ContentStyle = ComponentProps<typeof View>["style"];
 
 export interface BareLayoutProps {
   children?: ReactNode;
-  contentContainerStyle?: ViewProps["style"];
+  contentContainerStyle?: ContentStyle;
   safeAreaEdges?: ("top" | "bottom" | "left" | "right")[];
 }
 
@@ -14,7 +17,7 @@ export interface BaseLayoutProps {
   safeAreaEdges?: ("top" | "bottom" | "left" | "right")[];
   onBack?: () => void;
   callToAction?: ReactNode;
-  contentContainerStyle?: ViewProps["style"];
+  contentContainerStyle?: ContentStyle;
 }
 
 export interface ModalLayoutProps {
