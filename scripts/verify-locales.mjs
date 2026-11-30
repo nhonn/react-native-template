@@ -44,7 +44,7 @@ const namespacesDir = path.join(import.meta.dirname, "../src/i18n/locales");
 const languages = fs
   .readdirSync(namespacesDir)
   .filter((f) => fs.statSync(path.join(namespacesDir, f)).isDirectory())
-  .sort();
+  .toSorted();
 
 if (languages.length === 0) {
   process.stderr.write("❌ No language directories found\n");
@@ -62,7 +62,7 @@ const namespaces = fs
   .readdirSync(referenceLangDir)
   .filter((f) => f.endsWith(".json"))
   .map((f) => path.basename(f, ".json"))
-  .sort();
+  .toSorted();
 
 if (namespaces.length === 0) {
   process.stderr.write(`❌ No namespace files found in ${referenceLanguage}\n`);
@@ -78,7 +78,7 @@ for (const lang of languages) {
     .readdirSync(langDir)
     .filter((f) => f.endsWith(".json"))
     .map((f) => path.basename(f, ".json"))
-    .sort();
+    .toSorted();
 
   const missingNamespaces = namespaces.filter((ns) => !langNamespaces.includes(ns));
   const extraNamespaces = langNamespaces.filter((ns) => !namespaces.includes(ns));
@@ -139,7 +139,7 @@ for (const namespace of namespaces) {
       hasErrors = true;
       const noun = missingKeys.length === 1 ? "key" : "keys";
       process.stderr.write(`❌ ${namespace}.json (${lang}): Missing ${missingKeys.length} ${noun}\n`);
-      missingKeys.sort();
+      missingKeys.toSorted();
       const displayCount = isVerbose ? missingKeys.length : 5;
       for (const key of missingKeys.slice(0, displayCount)) {
         process.stderr.write(`  ${key}\n`);
@@ -159,7 +159,7 @@ for (const namespace of namespaces) {
       hasErrors = true;
       const noun = extraKeys.length === 1 ? "key" : "keys";
       process.stderr.write(`❌ ${namespace}.json (${lang}): Extra ${extraKeys.length} ${noun}\n`);
-      extraKeys.sort();
+      extraKeys.toSorted();
       const displayCount = isVerbose ? extraKeys.length : 5;
       for (const key of extraKeys.slice(0, displayCount)) {
         process.stderr.write(`  ${key}\n`);

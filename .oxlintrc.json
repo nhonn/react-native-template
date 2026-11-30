@@ -1,13 +1,33 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "react-hooks"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "react-hooks"
+  ],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
   },
   "rules": {
-    "no-explicit-any": "off"
+    "typescript/no-explicit-any": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/style-prop-object": "off",
+    "react/no-unstable-nested-components": [
+      "error",
+      {
+        "allowAsProps": true
+      }
+    ],
+    "no-underscore-dangle": "off"
   },
-  "ignorePatterns": [".agents/**"],
+  "ignorePatterns": [
+    ".agents/**",
+    ".expo/**"
+  ],
   "env": {
     "builtin": true
   }

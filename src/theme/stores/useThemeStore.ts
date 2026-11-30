@@ -134,22 +134,15 @@ export function useSystemThemeTracking() {
   const systemColorScheme = useColorScheme();
   const followSystemTheme = useSelector(() => themePrefs$.followSystemTheme.get());
 
+  // useColorScheme re-renders on system changes, so one effect covers both
+  // the initial sync and later Appearance updates.
   React.useEffect(() => {
-    if (followSystemTheme) {
-      themeActions.updateTheme();
+    if (!followSystemTheme || !systemColorScheme) {
+      return;
+    }
+    const systemMode: ThemeMode = systemColorScheme === "dark" ? "dark" : "light";
+    if (systemMode !== themePrefs$.mode.get()) {
+      applyMode(systemMode);
     }
   }, [followSystemTheme, systemColorScheme]);
-
-  React.useEffect(() => {
-    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
-      if (followSystemTheme && colorScheme) {
-        const systemMode = colorScheme === "dark" ? "dark" : "light";
-        if (systemMode !== themePrefs$.mode.get()) {
-          applyMode(systemMode);
-        }
-      }
-    });
-
-    return () => subscription.remove();
-  }, [followSystemTheme]);
 }
