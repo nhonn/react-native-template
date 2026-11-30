@@ -35,5 +35,44 @@
       "title": "Bottom sheet",
       "body": "The universal BottomSheet is a sibling of Host, not nested in it."
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": {
+      "title": "Appearance",
+      "followSystem": "Match system",
+      "darkMode": "Dark mode"
+    },
+    "display": {
+      "title": "Display",
+      "language": "Language",
+      "textSize": "Text size",
+      "dateFormat": "Date format"
+    },
+    "languages": {
+      "en": "English"
+    },
+    "textSizes": {
+      "smaller": "Smaller",
+      "default": "Default",
+      "bigger": "Bigger"
+    },
+    "subscription": {
+      "title": "Subscription",
+      "status": "Status",
+      "premium": "Premium",
+      "free": "Free",
+      "upgrade": "Upgrade to Premium",
+      "restore": "Restore purchases",
+      "purchased": "Welcome to Premium",
+      "restored": "Purchases restored",
+      "nothingToRestore": "No purchases to restore",
+      "paywallFailed": "Couldn't open the paywall. Try again.",
+      "restoreFailed": "Couldn't restore purchases. Try again."
+    },
+    "about": {
+      "title": "About",
+      "version": "Version"
+    }
   }
 }

@@ -35,6 +35,13 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => <TabBarIcon color={color} name="clock" size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: t("settings.title"),
+          tabBarIcon: ({ color, size }) => <TabBarIcon color={color} name="settings" size={size} />,
+        }}
+      />
     </Tabs>
   );
 }
