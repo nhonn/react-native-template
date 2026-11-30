@@ -82,7 +82,7 @@ export const setAppLanguage = async (language: string): Promise<void> => {
     logger.warn("Unsupported language:", language);
     return;
   }
-  storage.setString(StorageKeys.LANGUAGE, language);
+  storage.set(StorageKeys.LANGUAGE, language);
   await i18n.changeLanguage(language);
 };
 
