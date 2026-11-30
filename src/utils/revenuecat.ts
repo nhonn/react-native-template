@@ -9,8 +9,15 @@ import { env } from "./env";
 import { logger } from "./logger";
 
 export const PREMIUM_ENTITLEMENT_ID = "premium";
+/**
+ * Placement identifiers. Each must match a placement in the RevenueCat
+ * dashboard so it can show its own offering; an unknown placement falls back
+ * to the offering with that id, then the current offering.
+ */
 export const PAYWALL_PLACEMENTS = {
-  limit: "settings",
+  /** Shown when a free user hits a feature limit. */
+  limit: "feature_limit",
+  /** Shown from the settings screen's upgrade row. */
   subscription: "settings",
 } as const;
 export const ONBOARDING_PLACEMENT = "onboarding_v1";
@@ -24,10 +31,8 @@ let isConfigured = false;
 const getPlatformApiKey = () =>
   Platform.OS === "android" ? env.revenueCatAndroidApiKey : env.revenueCatIosApiKey;
 
-const getErrorMessage = (error: unknown, fallback: string) => {
-  const errorObj = error as { message?: string };
-  return errorObj.message || fallback;
-};
+const getErrorMessage = (error: unknown, fallback: string) =>
+  error instanceof Error && error.message ? error.message : fallback;
 
 const syncPremium = (customerInfo: CustomerInfo) => {
   const hasPremiumAccess = Boolean(customerInfo.entitlements.active[PREMIUM_ENTITLEMENT_ID]);
