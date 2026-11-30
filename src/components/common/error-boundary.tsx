@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 import { Component, type ErrorInfo, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { Text, View } from "@tamagui/tailwind";
 import { getTokenValue } from "tamagui";
 
+import { Pressable } from "@/components/common/pressable";
 import { logger } from "@/utils/logger";
 import { captureException } from "@/utils/sentry";
 
