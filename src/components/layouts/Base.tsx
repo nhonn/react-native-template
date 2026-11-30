@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/common/icon";
 import { IconButton } from "@/components/common/icon-button";
 import { useTheme } from "@/theme/hooks/useTheme";
-import { SafeScreen } from "./safe-screen";
+import { DEFAULT_SAFE_AREA_EDGES, SafeScreen } from "./safe-screen";
 import type { BaseLayoutProps } from "./types";
 
 export const BaseLayout: FC<BaseLayoutProps> = ({
@@ -16,7 +16,7 @@ export const BaseLayout: FC<BaseLayoutProps> = ({
   onBack,
   children,
   contentContainerStyle,
-  safeAreaEdges = ["top"],
+  safeAreaEdges = DEFAULT_SAFE_AREA_EDGES,
   callToAction,
 }) => {
   const router = useRouter();
