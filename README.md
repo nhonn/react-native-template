@@ -6,7 +6,7 @@ Modern Expo + Expo Router template with a small, production-oriented baseline: f
 
 ### Core
 
-- **React Native**: 0.88.0-rc.4 + React 19.3.0 (New Architecture)
+- **React Native**: 0.88.1 + React 19.3.0 (New Architecture)
 - **Expo**: SDK 58
 - **Navigation**: Expo Router (tabs, stacks, modals)
 - **TypeScript**: strict type checking
@@ -21,7 +21,7 @@ Modern Expo + Expo Router template with a small, production-oriented baseline: f
 ### UI
 
 - **UI**: `@expo/ui` universal components (Host, Button, Text, Column, Row, etc.)
-- **2D Graphics**: [react-native-skia](https://shopify.github.io/react-native-skia/) 3.7.0 (unscoped Skia 3); tab one renders an animated Skia canvas (`src/screens/tab-one/pulse-canvas.tsx`) colored from the theme
+- **2D Graphics**: [react-native-skia](https://shopify.github.io/react-native-skia/) 3.13.1 (unscoped Skia 3); tab one renders an animated Skia canvas (`src/screens/tab-one/pulse-canvas.tsx`) colored from the theme
 - **Pressable**: local gesture-handler pressable kept for custom hit targets
 - **Layouts**: Base/Bare/Modal layouts for screens
 
@@ -201,7 +201,6 @@ Expo Go can load the SDK in Preview API Mode, but real purchases require a devel
 - `bun run ios` - run iOS build
 - `bun run android` - run Android build
 - `bun run lint` - run Oxlint (check only)
-- `bun run lint:fix` - run Oxlint with auto-fix
 - `bun run typecheck` - TypeScript typecheck
 - `bun run verify:locales` - verify i18n key parity across locales
 - `bun run prebuild` - regenerate native projects (`APP_VARIANT=development` with `prebuild:dev`)
