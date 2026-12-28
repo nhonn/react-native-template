@@ -6,7 +6,7 @@ Modern Expo + Expo Router template with a small, production-oriented baseline: f
 
 ### Core
 
-- **React Native**: 0.88.1 + React 19.3.0 (New Architecture)
+- **React Native**: 0.88.2 + React 19.3.0 (New Architecture)
 - **Expo**: SDK 58
 - **Navigation**: Expo Router (tabs, stacks, modals)
 - **TypeScript**: strict type checking
