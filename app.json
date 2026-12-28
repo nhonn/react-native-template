@@ -40,6 +40,7 @@
         }
       ],
       "expo-localization",
+      "./modules/age-signal/app.plugin.js",
       [
         "react-native-nitro-sqlite",
         {

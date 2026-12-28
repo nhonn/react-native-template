@@ -12,6 +12,7 @@
     "codegen": "bun ./scripts/codegen.mjs",
     "format": "bun fmt",
     "typegen": "expo customize tsconfig.json",
+    "test": "bun test",
     "typecheck": "bun run typegen && bun check",
     "verify:locales": "bun ./scripts/verify-locales.mjs",
     "prebuild": "bunx expo prebuild --clean",
@@ -61,6 +62,7 @@
   },
   "devDependencies": {
     "@expo/metro-runtime": "~58.0.19",
+    "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "drizzle-kit": "0.31.11",
     "nitrogen": "0.37.2",

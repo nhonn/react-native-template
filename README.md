@@ -53,6 +53,8 @@ src/
 ├── theme/              # Theme system (tokens, hooks, store)
 ├── types/              # Shared TS types
 └── utils/              # Utilities (storage, logger, date, etc.)
+modules/
+└── age-signal/         # Local Expo module (Swift, Kotlin, config plugin)
 ```
 
 ## Getting Started
@@ -208,6 +210,31 @@ The wrapper expects a `premium` entitlement and paywall placements `settings` an
 
 Expo Go can load the SDK in Preview API Mode, but real purchases require a development build. After adding or changing these native packages, remake the native client (`bun run prebuild` or an EAS development build).
 
+### Age signal
+
+`getAgeBracket()` asks the OS or app store for the user's age bracket, as California AB 1043 and similar laws require. The template does not call it: each app calls it on every cold launch and applies its own policy.
+
+```ts
+import { getAgeBracket } from "@/utils/age-signal";
+
+const bracket = await getAgeBracket();
+```
+
+| Bracket   | Meaning                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| `under13` | 12 or younger                                                                 |
+| `13to15`  | 13 to 15                                                                      |
+| `16to17`  | 16 or 17                                                                      |
+| `18plus`  | 18 or older                                                                   |
+| `unknown` | No signal: law does not apply, unsupported OS version, declined, or any error |
+
+- It never rejects, asks once per launch, and keeps the answer in memory. Where the law applies, the OS can show its own prompt first, so do not hold the first screen without a time limit.
+- If the OS returns a range that spans brackets, the youngest one is used.
+- iOS needs 26.2 (California's automatic signal: 27.3); older versions return `unknown`. Android needs an install from Google Play. Keep Play Console's custom age ranges unset, or set them to 13, 16 and 18.
+- Never store the bracket on a server, log it, or send it to analytics, crash reporting or any SDK. Never show your own age prompt.
+
+The native code is in `modules/age-signal`. Its config plugin in `app.json` adds the `com.apple.developer.declared-age-range` entitlement on prebuild, so the App ID needs the Declared Age Range capability. To add this to another app, copy `modules/age-signal` and `src/utils/age-signal.ts`, add the plugin line, and rebuild native.
+
 ## Scripts
 
 - `bun run start` - start Expo dev server
@@ -216,6 +243,7 @@ Expo Go can load the SDK in Preview API Mode, but real purchases require a devel
 - `bun lint` - run Bun's built-in linter (check only)
 - `bun fmt` - format the project with Bun's built-in formatter
 - `bun run typecheck` - TypeScript typecheck
+- `bun run test` - unit tests (`bun test`)
 - `bun run db:generate` - generate a SQL migration from `src/data/schema.ts`
 - `bun run verify:locales` - verify i18n key parity across locales
 - `bun run prebuild` - regenerate native projects (`APP_VARIANT=development` with `prebuild:dev`)
