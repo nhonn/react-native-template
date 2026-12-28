@@ -1,57 +1,79 @@
+import { getTableName } from "drizzle-orm";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { useEffect, useState } from "react";
-import type { Model } from "react-native-watermelondb";
-import type { Clause } from "react-native-watermelondb/QueryDescription";
-import { useDatabase } from "react-native-watermelondb/react";
 
-import { databaseReady } from "@/data";
+import { databaseReady, db } from "@/data";
 import { logger } from "@/utils/logger";
 import { captureException } from "@/utils/sentry";
 
+/** A Drizzle select or relational query that has not been awaited yet. */
+interface LiveQuery<T> extends PromiseLike<T[]> {
+  toSQL: () => { sql: string; params: unknown[] };
+}
+
 /**
- * Live WatermelonDB query: waits for `databaseReady`, subscribes to the
- * results and unsubscribes on unmount or when the query changes.
+ * Live Drizzle query: waits for `databaseReady`, then re-runs whenever a write to one of `tables`
+ * commits. List every table the query reads, including joined ones.
  *
- * Clauses are compared by value, so inline `Q.where(...)` calls are fine.
+ * Queries are compared by their SQL and parameters, so building one inline is fine.
  *
  * ```ts
- * const notes = useQuery<Note>("notes", [Q.sortBy("created_at", Q.desc)]);
+ * const rows = useQuery(db.select().from(notes).orderBy(desc(notes.createdAt)), [notes]);
  * ```
  */
-export function useQuery<T extends Model>(table: string, clauses: readonly Clause[] = []): T[] {
-  const database = useDatabase();
-  const [records, setRecords] = useState<T[]>([]);
+export function useQuery<T>(query: LiveQuery<T>, tables: readonly SQLiteTable[]): T[] {
+  const [rows, setRows] = useState<T[]>([]);
 
-  // Q clauses are plain data, so their JSON is a stable identity for the query
-  // and round-trips back to the same clauses inside the effect.
-  const queryKey = JSON.stringify(clauses);
+  const { sql, params } = query.toSQL();
+  const tableNames = tables.map((table) => getTableName(table));
+  const key = JSON.stringify([sql, params, tableNames]);
+
+  // Keep the first query object with a given key, so an inline query does not resubscribe on every render.
+  const [active, setActive] = useState({ key, query, tableNames });
+  if (active.key !== key) {
+    setActive({ key, query, tableNames });
+  }
 
   useEffect(() => {
     let cancelled = false;
-    let unsubscribe: (() => void) | undefined;
+    let subscription: { remove: () => void } | undefined;
+
+    const handleError = (error: unknown) => {
+      logger.error(`Query on ${active.tableNames.join(", ")} failed:`, error);
+      captureException(error);
+    };
+
+    const refresh = async () => {
+      try {
+        // Drizzle queries execute each time they are awaited.
+        const result = await active.query;
+        if (!cancelled) {
+          setRows(result);
+        }
+      } catch (error: unknown) {
+        handleError(error);
+      }
+    };
 
     databaseReady
       .then(() => {
         if (cancelled) {
           return;
         }
-        const queryClauses = JSON.parse(queryKey) as Clause[];
-        const subscription = database
-          .get<T>(table)
-          .query(...queryClauses)
-          .observe()
-          .subscribe(setRecords);
-        unsubscribe = () => subscription.unsubscribe();
+        subscription = db.$client.addChangeListener((changes) => {
+          if (changes.some((change) => active.tableNames.includes(change.table))) {
+            void refresh();
+          }
+        });
+        void refresh();
       })
-      .catch((error: unknown) => {
-        logger.error(`Query on "${table}" failed:`, error);
-        captureException(error);
-      });
+      .catch(handleError);
 
     return () => {
       cancelled = true;
-      unsubscribe?.();
+      subscription?.remove();
     };
-  }, [database, table, queryKey]);
+  }, [active]);
 
-  return records;
+  return rows;
 }

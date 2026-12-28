@@ -10,7 +10,7 @@ This is an Expo (SDK 58) + Expo Router template. App code lives under `src/` (sc
 | Navigation | Expo Router file-based routing (`app/` layouts and route wrappers) |
 | Screen bodies | `src/screens/*`, imported by route wrappers |
 | State | Legend State (`@legendapp/state`) + MMKV persist |
-| Database | WatermelonDB (`react-native-watermelondb`, Nitro SQLite adapter), in `src/data/` |
+| Database | Drizzle ORM on `react-native-nitro-sqlite` (`react-native-nitro-sqlite-drizzle` driver), in `src/data/` |
 | Graphics | `react-native-skia` (unscoped Skia 3) with Reanimated; theme colors from `useTheme()` |
 | Lists | `@/components/common/legend-list` (`@legendapp/list`) |
 | i18n | i18next + `react-i18next`, JSON namespaces under `src/i18n/locales` |
@@ -61,17 +61,17 @@ src/
 ├── components/
 │   ├── common/             # shared primitives (pressable, error-boundary, legend-list)
 │   └── layouts/            # Layout.Base / Bare / Modal
-├── data/                   # WatermelonDB schema, migrations, models/, database instance
-├── hooks/                  # app-wide hooks (refresh control, WatermelonDB useQuery)
+├── data/                   # Drizzle schema, generated migrations/, database instance
+├── hooks/                  # app-wide hooks (refresh control, live Drizzle useQuery)
 ├── i18n/                   # initializeI18n + locales/<lang>/<ns>.json
-├── providers/              # MainProvider (TamaguiProvider + ErrorBoundary + DatabaseProvider + theme tracking)
+├── providers/              # MainProvider (TamaguiProvider + ErrorBoundary + theme tracking)
 ├── stores/                 # app observables (settings$)
 ├── theme/                  # tokens, hooks, theme store, light/dark schemes
 ├── types/                  # shared TS types
 └── utils/                  # storage, logger, sentry, persist plugin, …
 ```
 
-Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `bunfig.toml`, `eas.json`, `package.json`, `patches/`. Generated `ios/` and `android/` are prebuild output.
+Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `bunfig.toml`, `drizzle.config.ts`, `eas.json`, `package.json`, `patches/`. Generated `ios/` and `android/` are prebuild output.
 
 ### Placement rules
 
@@ -85,7 +85,7 @@ Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `
 | App-wide hook                        | `src/hooks/`                                                                  |
 | Theme token / theme hook             | `src/theme/` (not `src/hooks`)                                                |
 | Cross-screen persisted state         | `src/stores/`                                                                 |
-| Relational / queryable local data    | `src/data/` (schema, migrations, `models/`); register models in `database.ts` |
+| Relational / queryable local data    | `src/data/schema.ts`, then `bun run db:generate` |
 | Theme mode / colors                  | `src/theme/stores/`                                                           |
 | String the user sees                 | `src/i18n/locales/<lang>/<ns>.json` + `t()`                                   |
 | One-off helper                       | `src/utils/`                                                                  |
@@ -233,13 +233,15 @@ Do not persist derived data, functions, or React nodes. Do not create a new MMKV
 
 ---
 
-### Database (WatermelonDB)
+### Database (Nitro SQLite + Drizzle)
 
-- Everything lives in `src/data/`: `schema.ts`, `migrations.ts`, `models/<name>.ts`, `database.ts` (Nitro SQLite adapter, plus `define-columns.ts`). Export from `src/data/index.ts`; `DatabaseProvider` is composed into `MainProvider`.
-- Changing a table: bump `version` in `schema.ts` **and** add a step in `migrations.ts`. Register new models in `modelClasses`.
-- Models do not use decorators (`experimentalDecorators` is off). Declare typed fields on the class and bind them with `Object.defineProperties(Model.prototype, defineColumns({...}))` from `src/data/define-columns.ts` (see `models/note.ts`).
-- Read with `useQuery<Model>("table", [Q...])` from `@/hooks/useQuery` (waits for `databaseReady`, subscribes, cleans up; see `src/screens/tab-two/useNotes.ts`); write inside `database.write(...)`.
-- Needs a development build (not Expo Go); the native engine is a Nitro module (`react-native-nitro-modules`, `rxjs` peer). Await `databaseReady` from `@/data` before the first query or write.
+- Everything lives in `src/data/`: `schema.ts` (Drizzle tables and row types), `migrations/` (generated), `database.ts` (connection, `db`, `databaseReady`). Export from `src/data/index.ts`. There is no provider; import `db` from `@/data`.
+- Changing a table: edit `schema.ts`, run `bun run db:generate`, and commit the generated files. Never edit or delete a migration that has shipped. Pending migrations run on first import of `@/data`.
+- Read with `useQuery(db.select()..., [tables])` from `@/hooks/useQuery` (waits for `databaseReady`, re-runs when a write to a listed table commits, cleans up; see `src/screens/tab-two/useNotes.ts`). List every table the query reads, including joined ones.
+- Write with `db.insert` / `db.update` / `db.delete` after `await databaseReady`. Inside `db.transaction(async (tx) => ...)` query only through `tx`; awaiting `db` there deadlocks.
+- `metro.config.js` sets `enableBabelRCLookup: false`, so `babel.config.js` is not applied. `.sql` imports go through `scripts/metro-sql-transformer.cjs`, not `babel-plugin-inline-import`.
+- Keep the `SQLITE_OMIT_TRUNCATE_OPTIMIZATION` flags in `app.json`: without them `db.delete(table)` with no `where` does not notify live queries.
+- Needs a development build (not Expo Go).
 - Do not put queryable/relational data in `settings$` or MMKV.
 
 ## i18n, errors

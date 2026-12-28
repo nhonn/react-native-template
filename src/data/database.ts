@@ -1,31 +1,23 @@
-import { Database } from "react-native-watermelondb";
-import SQLiteAdapter from "react-native-watermelondb/adapters/sqlite";
+import { open } from "react-native-nitro-sqlite";
+import { drizzle, migrate } from "react-native-nitro-sqlite-drizzle";
 
 import { logger } from "@/utils/logger";
 import { captureException } from "@/utils/sentry";
 
-import { migrations } from "./migrations";
-import { Note } from "./models/note";
-import { schema } from "./schema";
+import migrations from "./migrations/migrations";
+import * as schema from "./schema";
 
-const adapter = new SQLiteAdapter({
-  dbName: "app",
-  schema,
-  migrations,
-  // Nitro C++ engine; calls run synchronously on the JS thread. Needs a development build.
-  onSetUpError: (error) => {
-    logger.error("Database setup failed:", error);
-    captureException(error);
-  },
+// "independent" because Fast Refresh re-runs this module when the schema changes, and opening a
+// default connection twice under the same name throws.
+const connection = open({ name: "app.sqlite", connection: "independent" });
+
+/** Drizzle database. Inside `db.transaction()`, query through `tx`: awaiting `db` there deadlocks. */
+export const db = drizzle(connection, { schema });
+
+/** Resolves once pending migrations are applied. Await it before the first query or write. */
+export const databaseReady: Promise<void> = migrate(db, migrations);
+
+databaseReady.catch((error: unknown) => {
+  logger.error("Database setup failed:", error);
+  captureException(error);
 });
-
-export const database = new Database({
-  adapter,
-  modelClasses: [Note],
-});
-
-/**
- * Resolves once the schema is created (or migrated). Readers and writers do not wait for it, so
- * await it before the first query or write — on Android schema setup is an async bridge call.
- */
-export const databaseReady: Promise<void> = adapter.initializingPromise;

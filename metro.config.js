@@ -13,12 +13,12 @@ const nonInlinedRequires = [
   "react/jsx-runtime",
   "react-compiler-runtime",
   "react-native",
-  // WatermelonDB's import-time setup must run eagerly, never deferred by inlineRequires.
-  "react-native-watermelondb",
 ];
 
 config.transformer = {
   ...config.transformer,
+  // Set before withTamagui, which wraps it.
+  babelTransformerPath: require.resolve("./scripts/metro-sql-transformer.cjs"),
   getTransformOptions: async () => ({
     transform: {
       experimentalImportSupport: true,
@@ -38,7 +38,7 @@ config.serializer = {
 config.resolver = {
   ...config.resolver,
   assetExts: [...(config.resolver?.assetExts || []), "bin"],
-  sourceExts: [...(config.resolver?.sourceExts || []), "mjs"],
+  sourceExts: [...(config.resolver?.sourceExts || []), "mjs", "sql"],
 };
 
 config.watchFolders = [];
