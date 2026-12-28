@@ -69,6 +69,8 @@ src/
 ├── theme/                  # tokens, hooks, theme store, light/dark schemes
 ├── types/                  # shared TS types
 └── utils/                  # storage, logger, sentry, persist plugin, …
+modules/                    # local Expo modules (native code + config plugin)
+└── age-signal/             # JS API: src/utils/age-signal.ts
 ```
 
 Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `bunfig.toml`, `drizzle.config.ts`, `eas.json`, `package.json`, `patches/`. Generated `ios/` and `android/` are prebuild output.

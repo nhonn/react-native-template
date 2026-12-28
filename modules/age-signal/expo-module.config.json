@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["AgeSignalModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.agesignal.AgeSignalModule"]
+  }
+}
