@@ -1,0 +1,36 @@
+[lint]
+# The categories include type-aware rules, which were never enabled here.
+typeAware = false
+ignorePatterns = [".agents/", ".expo/"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+perf = "error"
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "error"
+"react/react-in-jsx-scope" = "off"
+"react/style-prop-object" = "off"
+"react/no-unstable-nested-components" = ["error", { allowAsProps = true }]
+"no-underscore-dangle" = "off"
+# Without types this flags exhaustive switches.
+"consistent-return" = "off"
+"no-useless-assignment" = "off"
+# `interface TamaguiCustomConfig extends Conf {}` module augmentation.
+"@typescript-eslint/no-empty-object-type" = ["error", { allowInterfaces = "with-single-extends" }]
+# Categories turn on every built-in plugin; these are not used in this project.
+"import/*" = "off"
+"jsx-a11y/*" = "off"
+"n/*" = "off"
+"promise/*" = "off"
+"react-perf/*" = "off"
+
+# Stores export `const useFoo = Object.assign(function useFoo() {}, ...)`.
+[[lint.overrides]]
+files = ["src/stores/**", "src/theme/stores/**"]
+rules = { "no-shadow" = "off" }
+
+[fmt]
+printWidth = 120
+ignorePatterns = [".agents/", "assets/icons/nanoicons/"]
