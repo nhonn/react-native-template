@@ -50,7 +50,7 @@ export function TabTwoScreen() {
       </View>
       <LegendList
         data={notes}
-        keyExtractor={(note) => note.id}
+        keyExtractor={(note) => String(note.id)}
         renderItem={({ item }) => (
           <View className="mb-2 rounded-lg bg-surface-elevated p-4">
             <Text className="text-[16px] font-medium text-text-primary">{item.title}</Text>

@@ -41,6 +41,15 @@
       ],
       "expo-localization",
       [
+        "react-native-nitro-sqlite",
+        {
+          "sqliteFlags": {
+            "ios": ["SQLITE_OMIT_TRUNCATE_OPTIMIZATION=1"],
+            "android": ["-DSQLITE_OMIT_TRUNCATE_OPTIMIZATION=1"]
+          }
+        }
+      ],
+      [
         "@sentry/react-native/expo",
         {
           "url": "https://sentry.io/",

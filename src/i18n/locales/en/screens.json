@@ -13,7 +13,7 @@
   },
   "tab2": {
     "title": "Tab 2",
-    "subtitle": "WatermelonDB notes rendered with LegendList.",
+    "subtitle": "SQLite notes rendered with LegendList.",
     "placeholder": "New note",
     "add": "Add",
     "added": "Note added",

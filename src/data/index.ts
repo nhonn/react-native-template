@@ -1,2 +1,2 @@
-export { database, databaseReady } from "./database";
-export { Note } from "./models/note";
+export { databaseReady, db } from "./database";
+export { notes, type Note } from "./schema";

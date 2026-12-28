@@ -1,7 +1,7 @@
 [lint]
 # The categories include type-aware rules, which were never enabled here.
 typeAware = false
-ignorePatterns = [".agents/", ".expo/"]
+ignorePatterns = [".agents/", ".expo/", "src/data/migrations/"]
 
 [lint.categories]
 correctness = "error"
@@ -33,4 +33,4 @@ rules = { "no-shadow" = "off" }
 
 [fmt]
 printWidth = 120
-ignorePatterns = [".agents/", "assets/icons/nanoicons/"]
+ignorePatterns = [".agents/", "assets/icons/nanoicons/", "src/data/migrations/"]
