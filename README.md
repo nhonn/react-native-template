@@ -10,7 +10,7 @@ Modern Expo + Expo Router template with a small, production-oriented baseline: f
 - **Expo**: SDK 58
 - **Navigation**: Expo Router (tabs, stacks, modals)
 - **TypeScript**: strict type checking
-- **Package manager**: [bun](https://bun.sh) (`bun install`, `bun.lock`)
+- **Package manager**: [bun](https://bun.sh) 1.5 or newer (`bun install`, `bun.lock`)
 
 ### Styling & Theme
 
@@ -31,7 +31,7 @@ Modern Expo + Expo Router template with a small, production-oriented baseline: f
 - **Database**: [WatermelonDB](https://watermelondb.dev) (Nitro SQLite adapter) in `src/data`; tab two adds and lists notes
 - **List rendering**: LegendList v3 utility wrapper
 - **Monetization**: RevenueCat utility
-- **Quality**: Oxlint + Lefthook
+- **Quality**: `bun lint` + `bun fmt` (configured in `bunfig.toml`) and a git pre-commit hook (`.githooks/`)
 
 ## Project Structure
 
@@ -200,7 +200,8 @@ Expo Go can load the SDK in Preview API Mode, but real purchases require a devel
 - `bun run start` - start Expo dev server
 - `bun run ios` - run iOS build
 - `bun run android` - run Android build
-- `bun run lint` - run Oxlint (check only)
+- `bun lint` - run Bun's built-in linter (check only)
+- `bun fmt` - format the project with Bun's built-in formatter
 - `bun run typecheck` - TypeScript typecheck
 - `bun run verify:locales` - verify i18n key parity across locales
 - `bun run prebuild` - regenerate native projects (`APP_VARIANT=development` with `prebuild:dev`)

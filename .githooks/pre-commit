@@ -1,0 +1,3 @@
+#!/bin/sh
+# Enabled by the `prepare` script, which points core.hooksPath at this directory.
+exec bun run --parallel verify:locales typecheck

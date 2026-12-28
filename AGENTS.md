@@ -16,7 +16,7 @@ This is an Expo (SDK 58) + Expo Router template. App code lives under `src/` (sc
 | i18n | i18next + `react-i18next`, JSON namespaces under `src/i18n/locales` |
 | Errors | Sentry (`@/utils/sentry`) + local `ErrorBoundary` |
 | Subscriptions | RevenueCat (`@/utils/revenuecat`) |
-| Lint / format | Oxlint; Lefthook runs locale check + `tsc` on commit |
+| Lint / format | `bun lint` + `bun fmt`, configured in `bunfig.toml` (Bun >= 1.5); a git pre-commit hook runs locale check + typecheck |
 
 Do not add Zustand, Recoil, Redux, a form library without being asked, or a second UI kit. Do not add a UI provider beyond `TamaguiProvider` in `MainProvider`.
 
@@ -32,7 +32,8 @@ Do not add Zustand, Recoil, Redux, a form library without being asked, or a seco
 
 - Never change the tree with `npm install`, `pnpm add`, or `expo install` — they write `package-lock.json` / `pnpm-lock.yaml` and drift from `bun.lock`.
 - Dependency lifecycle scripts are deny-by-default. The approved set is the `trustedDependencies` array in `package.json`; approve new ones with `bun pm trust <pkg>`, or add them to that array.
-- Root `prepare` runs `lefthook install` so a plain `bun install` wires the per-project git hooks.
+- Root `prepare` points `core.hooksPath` at `.githooks/`, so a plain `bun install` wires the git hooks.
+- Do not add a `lint` or `fmt` script to `package.json`: they shadow the built-in `bun lint` / `bun fmt`, and `"lint": "bun lint"` calls itself forever on Bun < 1.5.
 
 ---
 
@@ -70,7 +71,7 @@ src/
 └── utils/                  # storage, logger, sentry, persist plugin, …
 ```
 
-Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `eas.json`, `package.json`, `patches/`. Generated `ios/` and `android/` are prebuild output.
+Config and native identity stay at the repo root: `app.json`, `app.config.ts`, `bunfig.toml`, `eas.json`, `package.json`, `patches/`. Generated `ios/` and `android/` are prebuild output.
 
 ### Placement rules
 
@@ -251,7 +252,7 @@ Do not persist derived data, functions, or React nodes. Do not create a new MMKV
 
 ## Git commits
 
-Lefthook **pre-commit** runs `bun run verify:locales` and `bun run typecheck`. A commit that fails `tsc` will be rejected. Run `bun run lint` (check only) and `bun run typecheck` before you commit when you touched types or many files.
+The **pre-commit** hook (`.githooks/pre-commit`) runs `bun run verify:locales` and `bun run typecheck`. A commit that fails the typecheck will be rejected. Run `bun lint` (check only) and `bun run typecheck` before you commit when you touched types or many files.
 
 ### Message format
 
